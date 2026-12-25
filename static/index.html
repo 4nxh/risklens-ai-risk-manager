@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Risk Manager</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>AI Risk Manager</h1>
+    <p class="sub">Explainable merchant and transaction risk scoring for payment onboarding.</p>
+  </div>
+  <span class="badge">Synthetic data only</span>
+</header>
+
+<section class="cards" id="metricCards"></section>
+
+<section class="panel">
+  <h2>How the routing works</h2>
+  <p>Every case gets a risk score from 0 to 100. Each point comes from one named
+  signal, so the reason for a decision is always visible.</p>
+  <div class="routing">
+    <div class="route approve"><strong>Approve</strong><span>Score below 35</span></div>
+    <div class="route review"><strong>Review</strong><span>Score 35 to 69</span></div>
+    <div class="route reject"><strong>Reject</strong><span>Score 70 and above</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Evaluation on synthetic labelled data</h2>
+  <p id="evalText"></p>
+  <table class="matrix" id="matrix"></table>
+  <p class="note">A case counts as flagged when it goes to review or reject.
+  Precision is the share of flagged cases that were truly fraud. Recall is the
+  share of true fraud that got flagged. These numbers describe the synthetic
+  data only. They are not a claim about real payment traffic.</p>
+</section>
+
+<section class="panel">
+  <h2>Try one case yourself</h2>
+  <form id="scoreForm">
+    <label>Account age (days)
+      <input type="number" name="account_age_days" value="5" min="0">
+    </label>
+    <label>Transactions in last hour
+      <input type="number" name="velocity_1h" value="28" min="0">
+    </label>
+    <label>Amount vs usual ticket (times)
+      <input type="number" name="amount_ratio" value="9" min="0" step="0.1">
+    </label>
+    <label>Chargebacks in 90 days
+      <input type="number" name="chargebacks_90d" value="3" min="0">
+    </label>
+    <label>Accounts sharing this device
+      <input type="number" name="device_shared" value="4" min="1">
+    </label>
+    <label>Refund rate (0 to 1)
+      <input type="number" name="refund_rate" value="0.3" min="0" max="1" step="0.01">
+    </label>
+    <label class="check"><input type="checkbox" name="doc_mismatch" checked> Document mismatch</label>
+    <label class="check"><input type="checkbox" name="doc_quality_low"> Poor document quality</label>
+    <label class="check"><input type="checkbox" name="doc_verified"> Documents verified</label>
+    <label class="check"><input type="checkbox" name="geo_mismatch" checked> Location mismatch</label>
+    <label class="check"><input type="checkbox" name="night_burst"> Unusual hour activity</label>
+    <button type="submit">Score this case</button>
+  </form>
+  <div id="scoreResult"></div>
+</section>
+
+<section class="panel">
+  <h2>Highest risk synthetic cases</h2>
+  <p class="note">Showing the 40 highest scoring cases from the synthetic set.
+  The label column is the synthetic ground truth, shown so the routing can be checked.</p>
+  <div class="tablewrap">
+    <table id="cases">
+      <thead>
+        <tr><th>Case</th><th>Merchant</th><th>Amount</th><th>Score</th>
+        <th>Decision</th><th>Label</th><th>Top signals</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Built by Ansh Dubey. Prototype for the Razorpay AI Buildathon, AI Risk Manager track.
+  All merchants, amounts and labels on this page are synthetic.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
